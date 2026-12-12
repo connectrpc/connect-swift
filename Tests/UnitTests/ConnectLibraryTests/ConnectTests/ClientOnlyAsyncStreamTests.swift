@@ -92,6 +92,29 @@ struct ClientOnlyAsyncStreamTests {
     }
 
     @Test
+    func dropsMessagesWhenTheStreamCompletesWithAnError() async {
+        let serverError = ConnectError(code: .internalError, message: "missing trailers")
+        let results = await self.resultsFromServer { stream in
+            stream.handleResultFromServer(.headers([:]))
+            stream.handleResultFromServer(.message(Empty()))
+            stream.handleResultFromServer(
+                .complete(code: .internalError, error: serverError, trailers: nil)
+            )
+        }
+
+        #expect(results.count == 2)
+        guard case .headers = results.first else {
+            Issue.record("Expected headers to be received first.")
+            return
+        }
+        guard case .complete(let code, _, _) = results.last else {
+            Issue.record("Expected the stream to end with a completion.")
+            return
+        }
+        #expect(code == .internalError)
+    }
+
+    @Test
     func routesSendCloseAndCancelToTheUnderlyingStream() throws {
         let calls = Locked([String]())
         let bidirectional = BidirectionalAsyncStream<Empty, Empty>()

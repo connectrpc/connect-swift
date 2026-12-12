@@ -37,7 +37,13 @@ enum ClientOnlyStreamValidation {
                 messageCount += 1
             case .complete(let code, _, _):
                 if code != .ok {
-                    return results
+                    // A failed client-only stream has no response message.
+                    return results.filter { result in
+                        if case .message = result {
+                            return false
+                        }
+                        return true
+                    }
                 }
             }
         }

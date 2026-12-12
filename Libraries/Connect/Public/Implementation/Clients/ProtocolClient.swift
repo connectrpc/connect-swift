@@ -384,6 +384,20 @@ extension ProtocolClient: ProtocolClientInterface {
                     timeoutTimer?.cancel()
                 }
 
+                let hasIncompleteMessage = responseBuffer.perform { responseBuffer in
+                    let hasIncompleteMessage = !responseBuffer.isEmpty
+                    responseBuffer = Data()
+                    return hasIncompleteMessage
+                }
+                if code == .ok && hasIncompleteMessage {
+                    code = .internalError
+                    error = ConnectError(
+                        code: .internalError,
+                        message: "stream ended with an incomplete message",
+                        exception: nil, details: [], metadata: [:]
+                    )
+                }
+
                 interceptorChain.executeLinkedInterceptors(
                     interceptorChain.interceptors.map { $0.handleStreamRawResult },
                     firstInFirstOut: false,
