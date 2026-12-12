@@ -39,6 +39,45 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
   typealias Version = _2
 }
 
+/// The frame type of a WebSocket message.
+nonisolated enum Connectrpc_Conformance_V1_WebSocketMessageType: SwiftProtobuf.Enum, Swift.CaseIterable {
+  typealias RawValue = Int
+  case unspecified // = 0
+  case text // = 1
+  case binary // = 2
+  case UNRECOGNIZED(Int)
+
+  init() {
+    self = .unspecified
+  }
+
+  init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .text
+    case 2: self = .binary
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .text: return 1
+    case .binary: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  static let allCases: [Connectrpc_Conformance_V1_WebSocketMessageType] = [
+    .unspecified,
+    .text,
+    .binary,
+  ]
+
+}
+
 /// A definition of a response to be sent from a single-response endpoint.
 /// Can be used to define a response for unary or client-streaming calls.
 nonisolated struct Connectrpc_Conformance_V1_UnaryResponseDefinition: Sendable {
@@ -91,6 +130,20 @@ nonisolated struct Connectrpc_Conformance_V1_UnaryResponseDefinition: Sendable {
   /// Clears the value of `rawResponse`. Subsequent reads from it will return its default value.
   mutating func clearRawResponse() {self._rawResponse = nil}
 
+  /// This field is only used by the reference server. If you are implementing a
+  /// server under test, you can ignore this field or respond with an error if the
+  /// server receives a request where it is set.
+  ///
+  /// It is the WebSocket counterpart of raw_response.
+  var rawWebsocketResponse: Connectrpc_Conformance_V1_RawWebSocketResponse {
+    get {_rawWebsocketResponse ?? Connectrpc_Conformance_V1_RawWebSocketResponse()}
+    set {_rawWebsocketResponse = newValue}
+  }
+  /// Returns true if `rawWebsocketResponse` has been explicitly set.
+  var hasRawWebsocketResponse: Bool {self._rawWebsocketResponse != nil}
+  /// Clears the value of `rawWebsocketResponse`. Subsequent reads from it will return its default value.
+  mutating func clearRawWebsocketResponse() {self._rawWebsocketResponse = nil}
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   nonisolated enum OneOf_Response: Equatable, Sendable {
@@ -106,6 +159,7 @@ nonisolated struct Connectrpc_Conformance_V1_UnaryResponseDefinition: Sendable {
   init() {}
 
   fileprivate var _rawResponse: Connectrpc_Conformance_V1_RawHTTPResponse? = nil
+  fileprivate var _rawWebsocketResponse: Connectrpc_Conformance_V1_RawWebSocketResponse? = nil
 }
 
 /// A definition of responses to be sent from a streaming endpoint.
@@ -155,12 +209,27 @@ nonisolated struct Connectrpc_Conformance_V1_StreamResponseDefinition: Sendable 
   /// Clears the value of `rawResponse`. Subsequent reads from it will return its default value.
   mutating func clearRawResponse() {self._rawResponse = nil}
 
+  /// This field is only used by the reference server. If you are implementing a
+  /// server under test, you can ignore this field or respond with an error if the
+  /// server receives a request where it is set.
+  ///
+  /// It is the WebSocket counterpart of raw_response.
+  var rawWebsocketResponse: Connectrpc_Conformance_V1_RawWebSocketResponse {
+    get {_rawWebsocketResponse ?? Connectrpc_Conformance_V1_RawWebSocketResponse()}
+    set {_rawWebsocketResponse = newValue}
+  }
+  /// Returns true if `rawWebsocketResponse` has been explicitly set.
+  var hasRawWebsocketResponse: Bool {self._rawWebsocketResponse != nil}
+  /// Clears the value of `rawWebsocketResponse`. Subsequent reads from it will return its default value.
+  mutating func clearRawWebsocketResponse() {self._rawWebsocketResponse = nil}
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
   fileprivate var _error: Connectrpc_Conformance_V1_Error? = nil
   fileprivate var _rawResponse: Connectrpc_Conformance_V1_RawHTTPResponse? = nil
+  fileprivate var _rawWebsocketResponse: Connectrpc_Conformance_V1_RawWebSocketResponse? = nil
 }
 
 nonisolated struct Connectrpc_Conformance_V1_UnaryRequest: Sendable {
@@ -257,29 +326,32 @@ nonisolated struct Connectrpc_Conformance_V1_IdempotentUnaryResponse: Sendable {
   fileprivate var _payload: Connectrpc_Conformance_V1_ConformancePayload? = nil
 }
 
-nonisolated struct Connectrpc_Conformance_V1_ServerStreamRequest: Sendable {
+nonisolated struct Connectrpc_Conformance_V1_ServerStreamRequest: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   /// The response definition which should be returned in the conformance payload.
   var responseDefinition: Connectrpc_Conformance_V1_StreamResponseDefinition {
-    get {_responseDefinition ?? Connectrpc_Conformance_V1_StreamResponseDefinition()}
-    set {_responseDefinition = newValue}
+    get {_storage._responseDefinition ?? Connectrpc_Conformance_V1_StreamResponseDefinition()}
+    set {_uniqueStorage()._responseDefinition = newValue}
   }
   /// Returns true if `responseDefinition` has been explicitly set.
-  var hasResponseDefinition: Bool {self._responseDefinition != nil}
+  var hasResponseDefinition: Bool {_storage._responseDefinition != nil}
   /// Clears the value of `responseDefinition`. Subsequent reads from it will return its default value.
-  mutating func clearResponseDefinition() {self._responseDefinition = nil}
+  mutating func clearResponseDefinition() {_uniqueStorage()._responseDefinition = nil}
 
   /// Additional data. Only used to pad the request size to test large request messages.
-  var requestData: Data = Data()
+  var requestData: Data {
+    get {_storage._requestData}
+    set {_uniqueStorage()._requestData = newValue}
+  }
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
-  fileprivate var _responseDefinition: Connectrpc_Conformance_V1_StreamResponseDefinition? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 nonisolated struct Connectrpc_Conformance_V1_ServerStreamResponse: Sendable {
@@ -354,7 +426,7 @@ nonisolated struct Connectrpc_Conformance_V1_ClientStreamResponse: Sendable {
   fileprivate var _payload: Connectrpc_Conformance_V1_ConformancePayload? = nil
 }
 
-nonisolated struct Connectrpc_Conformance_V1_BidiStreamRequest: Sendable {
+nonisolated struct Connectrpc_Conformance_V1_BidiStreamRequest: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
@@ -362,13 +434,13 @@ nonisolated struct Connectrpc_Conformance_V1_BidiStreamRequest: Sendable {
   /// Tells the server how to reply; required in the first message
   /// in the stream. Should be ignored in subsequent messages.
   var responseDefinition: Connectrpc_Conformance_V1_StreamResponseDefinition {
-    get {_responseDefinition ?? Connectrpc_Conformance_V1_StreamResponseDefinition()}
-    set {_responseDefinition = newValue}
+    get {_storage._responseDefinition ?? Connectrpc_Conformance_V1_StreamResponseDefinition()}
+    set {_uniqueStorage()._responseDefinition = newValue}
   }
   /// Returns true if `responseDefinition` has been explicitly set.
-  var hasResponseDefinition: Bool {self._responseDefinition != nil}
+  var hasResponseDefinition: Bool {_storage._responseDefinition != nil}
   /// Clears the value of `responseDefinition`. Subsequent reads from it will return its default value.
-  mutating func clearResponseDefinition() {self._responseDefinition = nil}
+  mutating func clearResponseDefinition() {_uniqueStorage()._responseDefinition = nil}
 
   /// Tells the server whether it should wait for each request
   /// before sending a response.
@@ -383,17 +455,23 @@ nonisolated struct Connectrpc_Conformance_V1_BidiStreamRequest: Sendable {
   ///
   /// This field is only relevant in the first message in the stream
   /// and should be ignored in subsequent messages.
-  var fullDuplex: Bool = false
+  var fullDuplex: Bool {
+    get {_storage._fullDuplex}
+    set {_uniqueStorage()._fullDuplex = newValue}
+  }
 
   /// Additional data for subsequent messages in the stream. Also
   /// used to pad the request size to test large request messages.
-  var requestData: Data = Data()
+  var requestData: Data {
+    get {_storage._requestData}
+    set {_uniqueStorage()._requestData = newValue}
+  }
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
-  fileprivate var _responseDefinition: Connectrpc_Conformance_V1_StreamResponseDefinition? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 nonisolated struct Connectrpc_Conformance_V1_BidiStreamResponse: Sendable {
@@ -831,13 +909,125 @@ nonisolated struct Connectrpc_Conformance_V1_RawHTTPResponse: Sendable {
   init() {}
 }
 
+/// RawWebSocketRequest models the client side of a Connect-over-WebSocket
+/// connection. This can be used to craft handshakes and message sequences
+/// with odd properties (including certain kinds of malformed ones) to test
+/// edge cases in servers.
+///
+/// Unlike the messages of a normal RPC, none of these are generated
+/// automatically: a test that wants the stream to open with a Leading-Metadata
+/// message must include one in messages.
+nonisolated struct Connectrpc_Conformance_V1_RawWebSocketRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The path of the handshake URI. If empty, the path of the procedure named
+  /// by the request's service and method is used.
+  var path: String = String()
+
+  /// Query parameters to add to the handshake URI.
+  var queryParams: [Connectrpc_Conformance_V1_Header] = []
+
+  /// Headers to add to the handshake request.
+  var headers: [Connectrpc_Conformance_V1_Header] = []
+
+  /// The tokens offered in the Sec-WebSocket-Protocol header. If empty, the
+  /// single token that selects the request's codec is offered.
+  var subprotocols: [String] = []
+
+  /// If true, offer the permessage-deflate extension without the
+  /// no_context_takeover parameters. If false, compression is not offered.
+  var offerContextTakeover: Bool = false
+
+  /// The messages to send once the connection is open, in order. The client
+  /// then reads the server's response until the connection ends.
+  var messages: [Connectrpc_Conformance_V1_WebSocketMessage] = []
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+}
+
+/// RawWebSocketResponse models the server side of a Connect-over-WebSocket
+/// connection, after the handshake has completed and the reference server has
+/// read the client's request stream. This can be used to craft message
+/// sequences with odd properties (including certain kinds of malformed ones)
+/// to test edge cases in clients.
+///
+/// None of the server's messages are generated automatically: a test that
+/// wants the response to open with a Leading-Metadata message must include one
+/// in messages.
+nonisolated struct Connectrpc_Conformance_V1_RawWebSocketResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The messages to send, in order.
+  var messages: [Connectrpc_Conformance_V1_WebSocketMessage] = []
+
+  /// The status code to send in the server's Close frame after the messages.
+  /// If zero, 1000 (normal closure) is sent. Ignored if omit_close or
+  /// expected_client_close_codes is set.
+  var closeCode: UInt32 = 0
+
+  /// If true, the server ends the connection without sending a Close frame.
+  var omitClose: Bool = false
+
+  /// If not empty, the server sends no Close frame of its own after the
+  /// messages. It waits instead for the client to close the connection, and
+  /// reports an error if the client's Close frame does not carry one of these
+  /// codes. A connection the client ends without a Close frame is treated as
+  /// code 1006.
+  var expectedClientCloseCodes: [UInt32] = []
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+}
+
+/// WebSocketMessage is one complete WebSocket message, sent in a single frame.
+nonisolated struct Connectrpc_Conformance_V1_WebSocketMessage: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The frame type of the message.
+  var type: Connectrpc_Conformance_V1_WebSocketMessageType = .unspecified
+
+  /// Written verbatim before contents. It is typically a single Connect-over-
+  /// WebSocket marker: "B", "M", "S", or "C". If empty, only contents is sent.
+  var marker: String = String()
+
+  /// The payload that follows the marker. If absent, the message is the marker
+  /// alone.
+  var contents: Connectrpc_Conformance_V1_MessageContents {
+    get {_contents ?? Connectrpc_Conformance_V1_MessageContents()}
+    set {_contents = newValue}
+  }
+  /// Returns true if `contents` has been explicitly set.
+  var hasContents: Bool {self._contents != nil}
+  /// Clears the value of `contents`. Subsequent reads from it will return its default value.
+  mutating func clearContents() {self._contents = nil}
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+
+  fileprivate var _contents: Connectrpc_Conformance_V1_MessageContents? = nil
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "connectrpc.conformance.v1"
 
+nonisolated extension Connectrpc_Conformance_V1_WebSocketMessageType: SwiftProtobuf._ProtoNameProviding {
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0WEB_SOCKET_MESSAGE_TYPE_UNSPECIFIED\0\u{1}WEB_SOCKET_MESSAGE_TYPE_TEXT\0\u{1}WEB_SOCKET_MESSAGE_TYPE_BINARY\0")
+}
+
 nonisolated extension Connectrpc_Conformance_V1_UnaryResponseDefinition: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".UnaryResponseDefinition"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_headers\0\u{3}response_data\0\u{1}error\0\u{3}response_trailers\0\u{3}raw_response\0\u{3}response_delay_ms\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_headers\0\u{3}response_data\0\u{1}error\0\u{3}response_trailers\0\u{3}raw_response\0\u{3}response_delay_ms\0\u{3}raw_websocket_response\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -870,6 +1060,7 @@ nonisolated extension Connectrpc_Conformance_V1_UnaryResponseDefinition: SwiftPr
       case 4: try { try decoder.decodeRepeatedMessageField(value: &self.responseTrailers) }()
       case 5: try { try decoder.decodeSingularMessageField(value: &self._rawResponse) }()
       case 6: try { try decoder.decodeSingularUInt32Field(value: &self.responseDelayMs) }()
+      case 7: try { try decoder.decodeSingularMessageField(value: &self._rawWebsocketResponse) }()
       default: break
       }
     }
@@ -903,6 +1094,9 @@ nonisolated extension Connectrpc_Conformance_V1_UnaryResponseDefinition: SwiftPr
     if self.responseDelayMs != 0 {
       try visitor.visitSingularUInt32Field(value: self.responseDelayMs, fieldNumber: 6)
     }
+    try { if let v = self._rawWebsocketResponse {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -912,6 +1106,7 @@ nonisolated extension Connectrpc_Conformance_V1_UnaryResponseDefinition: SwiftPr
     if lhs.responseTrailers != rhs.responseTrailers {return false}
     if lhs.responseDelayMs != rhs.responseDelayMs {return false}
     if lhs._rawResponse != rhs._rawResponse {return false}
+    if lhs._rawWebsocketResponse != rhs._rawWebsocketResponse {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -919,7 +1114,7 @@ nonisolated extension Connectrpc_Conformance_V1_UnaryResponseDefinition: SwiftPr
 
 nonisolated extension Connectrpc_Conformance_V1_StreamResponseDefinition: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".StreamResponseDefinition"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_headers\0\u{3}response_data\0\u{3}response_delay_ms\0\u{1}error\0\u{3}response_trailers\0\u{3}raw_response\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_headers\0\u{3}response_data\0\u{3}response_delay_ms\0\u{1}error\0\u{3}response_trailers\0\u{3}raw_response\0\u{3}raw_websocket_response\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -933,6 +1128,7 @@ nonisolated extension Connectrpc_Conformance_V1_StreamResponseDefinition: SwiftP
       case 4: try { try decoder.decodeSingularMessageField(value: &self._error) }()
       case 5: try { try decoder.decodeRepeatedMessageField(value: &self.responseTrailers) }()
       case 6: try { try decoder.decodeSingularMessageField(value: &self._rawResponse) }()
+      case 7: try { try decoder.decodeSingularMessageField(value: &self._rawWebsocketResponse) }()
       default: break
       }
     }
@@ -961,6 +1157,9 @@ nonisolated extension Connectrpc_Conformance_V1_StreamResponseDefinition: SwiftP
     try { if let v = self._rawResponse {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
     } }()
+    try { if let v = self._rawWebsocketResponse {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -971,6 +1170,7 @@ nonisolated extension Connectrpc_Conformance_V1_StreamResponseDefinition: SwiftP
     if lhs._error != rhs._error {return false}
     if lhs.responseTrailers != rhs.responseTrailers {return false}
     if lhs._rawResponse != rhs._rawResponse {return false}
+    if lhs._rawWebsocketResponse != rhs._rawWebsocketResponse {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1126,36 +1326,74 @@ nonisolated extension Connectrpc_Conformance_V1_ServerStreamRequest: SwiftProtob
   static let protoMessageName: String = _protobuf_package + ".ServerStreamRequest"
   static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_definition\0\u{3}request_data\0")
 
+  fileprivate class _StorageClass {
+    var _responseDefinition: Connectrpc_Conformance_V1_StreamResponseDefinition? = nil
+    var _requestData: Data = Data()
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _responseDefinition = source._responseDefinition
+      _requestData = source._requestData
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularMessageField(value: &self._responseDefinition) }()
-      case 2: try { try decoder.decodeSingularBytesField(value: &self.requestData) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._responseDefinition) }()
+        case 2: try { try decoder.decodeSingularBytesField(value: &_storage._requestData) }()
+        default: break
+        }
       }
     }
   }
 
   func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._responseDefinition {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
-    } }()
-    if !self.requestData.isEmpty {
-      try visitor.visitSingularBytesField(value: self.requestData, fieldNumber: 2)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._responseDefinition {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      } }()
+      if !_storage._requestData.isEmpty {
+        try visitor.visitSingularBytesField(value: _storage._requestData, fieldNumber: 2)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   static func ==(lhs: Connectrpc_Conformance_V1_ServerStreamRequest, rhs: Connectrpc_Conformance_V1_ServerStreamRequest) -> Bool {
-    if lhs._responseDefinition != rhs._responseDefinition {return false}
-    if lhs.requestData != rhs.requestData {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._responseDefinition != rhs_storage._responseDefinition {return false}
+        if _storage._requestData != rhs_storage._requestData {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1272,41 +1510,81 @@ nonisolated extension Connectrpc_Conformance_V1_BidiStreamRequest: SwiftProtobuf
   static let protoMessageName: String = _protobuf_package + ".BidiStreamRequest"
   static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_definition\0\u{3}full_duplex\0\u{3}request_data\0")
 
+  fileprivate class _StorageClass {
+    var _responseDefinition: Connectrpc_Conformance_V1_StreamResponseDefinition? = nil
+    var _fullDuplex: Bool = false
+    var _requestData: Data = Data()
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _responseDefinition = source._responseDefinition
+      _fullDuplex = source._fullDuplex
+      _requestData = source._requestData
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularMessageField(value: &self._responseDefinition) }()
-      case 2: try { try decoder.decodeSingularBoolField(value: &self.fullDuplex) }()
-      case 3: try { try decoder.decodeSingularBytesField(value: &self.requestData) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._responseDefinition) }()
+        case 2: try { try decoder.decodeSingularBoolField(value: &_storage._fullDuplex) }()
+        case 3: try { try decoder.decodeSingularBytesField(value: &_storage._requestData) }()
+        default: break
+        }
       }
     }
   }
 
   func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._responseDefinition {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
-    } }()
-    if self.fullDuplex != false {
-      try visitor.visitSingularBoolField(value: self.fullDuplex, fieldNumber: 2)
-    }
-    if !self.requestData.isEmpty {
-      try visitor.visitSingularBytesField(value: self.requestData, fieldNumber: 3)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._responseDefinition {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      } }()
+      if _storage._fullDuplex != false {
+        try visitor.visitSingularBoolField(value: _storage._fullDuplex, fieldNumber: 2)
+      }
+      if !_storage._requestData.isEmpty {
+        try visitor.visitSingularBytesField(value: _storage._requestData, fieldNumber: 3)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   static func ==(lhs: Connectrpc_Conformance_V1_BidiStreamRequest, rhs: Connectrpc_Conformance_V1_BidiStreamRequest) -> Bool {
-    if lhs._responseDefinition != rhs._responseDefinition {return false}
-    if lhs.fullDuplex != rhs.fullDuplex {return false}
-    if lhs.requestData != rhs.requestData {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._responseDefinition != rhs_storage._responseDefinition {return false}
+        if _storage._fullDuplex != rhs_storage._fullDuplex {return false}
+        if _storage._requestData != rhs_storage._requestData {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1947,6 +2225,150 @@ nonisolated extension Connectrpc_Conformance_V1_RawHTTPResponse: SwiftProtobuf.M
     if lhs.headers != rhs.headers {return false}
     if lhs.body != rhs.body {return false}
     if lhs.trailers != rhs.trailers {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Connectrpc_Conformance_V1_RawWebSocketRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = _protobuf_package + ".RawWebSocketRequest"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}path\0\u{3}query_params\0\u{1}headers\0\u{1}subprotocols\0\u{3}offer_context_takeover\0\u{1}messages\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.path) }()
+      case 2: try { try decoder.decodeRepeatedMessageField(value: &self.queryParams) }()
+      case 3: try { try decoder.decodeRepeatedMessageField(value: &self.headers) }()
+      case 4: try { try decoder.decodeRepeatedStringField(value: &self.subprotocols) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self.offerContextTakeover) }()
+      case 6: try { try decoder.decodeRepeatedMessageField(value: &self.messages) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.path.isEmpty {
+      try visitor.visitSingularStringField(value: self.path, fieldNumber: 1)
+    }
+    if !self.queryParams.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.queryParams, fieldNumber: 2)
+    }
+    if !self.headers.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.headers, fieldNumber: 3)
+    }
+    if !self.subprotocols.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.subprotocols, fieldNumber: 4)
+    }
+    if self.offerContextTakeover != false {
+      try visitor.visitSingularBoolField(value: self.offerContextTakeover, fieldNumber: 5)
+    }
+    if !self.messages.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.messages, fieldNumber: 6)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: Connectrpc_Conformance_V1_RawWebSocketRequest, rhs: Connectrpc_Conformance_V1_RawWebSocketRequest) -> Bool {
+    if lhs.path != rhs.path {return false}
+    if lhs.queryParams != rhs.queryParams {return false}
+    if lhs.headers != rhs.headers {return false}
+    if lhs.subprotocols != rhs.subprotocols {return false}
+    if lhs.offerContextTakeover != rhs.offerContextTakeover {return false}
+    if lhs.messages != rhs.messages {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Connectrpc_Conformance_V1_RawWebSocketResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = _protobuf_package + ".RawWebSocketResponse"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}messages\0\u{3}close_code\0\u{3}omit_close\0\u{3}expected_client_close_codes\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.messages) }()
+      case 2: try { try decoder.decodeSingularUInt32Field(value: &self.closeCode) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.omitClose) }()
+      case 4: try { try decoder.decodeRepeatedUInt32Field(value: &self.expectedClientCloseCodes) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.messages.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.messages, fieldNumber: 1)
+    }
+    if self.closeCode != 0 {
+      try visitor.visitSingularUInt32Field(value: self.closeCode, fieldNumber: 2)
+    }
+    if self.omitClose != false {
+      try visitor.visitSingularBoolField(value: self.omitClose, fieldNumber: 3)
+    }
+    if !self.expectedClientCloseCodes.isEmpty {
+      try visitor.visitPackedUInt32Field(value: self.expectedClientCloseCodes, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: Connectrpc_Conformance_V1_RawWebSocketResponse, rhs: Connectrpc_Conformance_V1_RawWebSocketResponse) -> Bool {
+    if lhs.messages != rhs.messages {return false}
+    if lhs.closeCode != rhs.closeCode {return false}
+    if lhs.omitClose != rhs.omitClose {return false}
+    if lhs.expectedClientCloseCodes != rhs.expectedClientCloseCodes {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Connectrpc_Conformance_V1_WebSocketMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = _protobuf_package + ".WebSocketMessage"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}type\0\u{1}marker\0\u{1}contents\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.type) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.marker) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._contents) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if self.type != .unspecified {
+      try visitor.visitSingularEnumField(value: self.type, fieldNumber: 1)
+    }
+    if !self.marker.isEmpty {
+      try visitor.visitSingularStringField(value: self.marker, fieldNumber: 2)
+    }
+    try { if let v = self._contents {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: Connectrpc_Conformance_V1_WebSocketMessage, rhs: Connectrpc_Conformance_V1_WebSocketMessage) -> Bool {
+    if lhs.type != rhs.type {return false}
+    if lhs.marker != rhs.marker {return false}
+    if lhs._contents != rhs._contents {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

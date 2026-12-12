@@ -516,6 +516,18 @@ nonisolated struct Connectrpc_Conformance_V1_Features: Sendable {
   /// Clears the value of `supportsMessageReceiveLimit`. Subsequent reads from it will return its default value.
   mutating func clearSupportsMessageReceiveLimit() {self._supportsMessageReceiveLimit = nil}
 
+  /// Whether WebSocket streaming is supported for the Connect protocol.
+  /// If absent, false is assumed. This should not be set unless the
+  /// Connect protocol and HTTP/1.1 are supported.
+  var supportsWebsocket: Bool {
+    get {_supportsWebsocket ?? false}
+    set {_supportsWebsocket = newValue}
+  }
+  /// Returns true if `supportsWebsocket` has been explicitly set.
+  var hasSupportsWebsocket: Bool {self._supportsWebsocket != nil}
+  /// Clears the value of `supportsWebsocket`. Subsequent reads from it will return its default value.
+  mutating func clearSupportsWebsocket() {self._supportsWebsocket = nil}
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
@@ -527,6 +539,7 @@ nonisolated struct Connectrpc_Conformance_V1_Features: Sendable {
   fileprivate var _supportsHalfDuplexBidiOverHTTP1: Bool? = nil
   fileprivate var _supportsConnectGet: Bool? = nil
   fileprivate var _supportsMessageReceiveLimit: Bool? = nil
+  fileprivate var _supportsWebsocket: Bool? = nil
 }
 
 /// ConfigCase represents a single resolved configuration case. When tests are
@@ -587,6 +600,17 @@ nonisolated struct Connectrpc_Conformance_V1_ConfigCase: Sendable {
   /// Clears the value of `useMessageReceiveLimit`. Subsequent reads from it will return its default value.
   mutating func clearUseMessageReceiveLimit() {self._useMessageReceiveLimit = nil}
 
+  /// If absent, indicates cases that do not use WebSocket but also
+  /// cases that use WebSocket if features indicate it is supported.
+  var useWebsocket: Bool {
+    get {_useWebsocket ?? false}
+    set {_useWebsocket = newValue}
+  }
+  /// Returns true if `useWebsocket` has been explicitly set.
+  var hasUseWebsocket: Bool {self._useWebsocket != nil}
+  /// Clears the value of `useWebsocket`. Subsequent reads from it will return its default value.
+  mutating func clearUseWebsocket() {self._useWebsocket = nil}
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
@@ -594,6 +618,7 @@ nonisolated struct Connectrpc_Conformance_V1_ConfigCase: Sendable {
   fileprivate var _useTls: Bool? = nil
   fileprivate var _useTlsClientCerts: Bool? = nil
   fileprivate var _useMessageReceiveLimit: Bool? = nil
+  fileprivate var _useWebsocket: Bool? = nil
 }
 
 /// TLSCreds represents credentials for TLS. It includes both a
@@ -687,7 +712,7 @@ nonisolated extension Connectrpc_Conformance_V1_Config: SwiftProtobuf.Message, S
 
 nonisolated extension Connectrpc_Conformance_V1_Features: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".Features"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}versions\0\u{1}protocols\0\u{1}codecs\0\u{1}compressions\0\u{3}stream_types\0\u{3}supports_h2c\0\u{3}supports_tls\0\u{3}supports_tls_client_certs\0\u{3}supports_trailers\0\u{3}supports_half_duplex_bidi_over_http1\0\u{3}supports_connect_get\0\u{3}supports_message_receive_limit\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}versions\0\u{1}protocols\0\u{1}codecs\0\u{1}compressions\0\u{3}stream_types\0\u{3}supports_h2c\0\u{3}supports_tls\0\u{3}supports_tls_client_certs\0\u{3}supports_trailers\0\u{3}supports_half_duplex_bidi_over_http1\0\u{3}supports_connect_get\0\u{3}supports_message_receive_limit\0\u{3}supports_websocket\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -707,6 +732,7 @@ nonisolated extension Connectrpc_Conformance_V1_Features: SwiftProtobuf.Message,
       case 10: try { try decoder.decodeSingularBoolField(value: &self._supportsHalfDuplexBidiOverHTTP1) }()
       case 11: try { try decoder.decodeSingularBoolField(value: &self._supportsConnectGet) }()
       case 12: try { try decoder.decodeSingularBoolField(value: &self._supportsMessageReceiveLimit) }()
+      case 13: try { try decoder.decodeSingularBoolField(value: &self._supportsWebsocket) }()
       default: break
       }
     }
@@ -753,6 +779,9 @@ nonisolated extension Connectrpc_Conformance_V1_Features: SwiftProtobuf.Message,
     try { if let v = self._supportsMessageReceiveLimit {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 12)
     } }()
+    try { if let v = self._supportsWebsocket {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -769,6 +798,7 @@ nonisolated extension Connectrpc_Conformance_V1_Features: SwiftProtobuf.Message,
     if lhs._supportsHalfDuplexBidiOverHTTP1 != rhs._supportsHalfDuplexBidiOverHTTP1 {return false}
     if lhs._supportsConnectGet != rhs._supportsConnectGet {return false}
     if lhs._supportsMessageReceiveLimit != rhs._supportsMessageReceiveLimit {return false}
+    if lhs._supportsWebsocket != rhs._supportsWebsocket {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -776,7 +806,7 @@ nonisolated extension Connectrpc_Conformance_V1_Features: SwiftProtobuf.Message,
 
 nonisolated extension Connectrpc_Conformance_V1_ConfigCase: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".ConfigCase"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}version\0\u{1}protocol\0\u{1}codec\0\u{1}compression\0\u{3}stream_type\0\u{3}use_tls\0\u{3}use_tls_client_certs\0\u{3}use_message_receive_limit\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}version\0\u{1}protocol\0\u{1}codec\0\u{1}compression\0\u{3}stream_type\0\u{3}use_tls\0\u{3}use_tls_client_certs\0\u{3}use_message_receive_limit\0\u{3}use_websocket\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -792,6 +822,7 @@ nonisolated extension Connectrpc_Conformance_V1_ConfigCase: SwiftProtobuf.Messag
       case 6: try { try decoder.decodeSingularBoolField(value: &self._useTls) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self._useTlsClientCerts) }()
       case 8: try { try decoder.decodeSingularBoolField(value: &self._useMessageReceiveLimit) }()
+      case 9: try { try decoder.decodeSingularBoolField(value: &self._useWebsocket) }()
       default: break
       }
     }
@@ -826,6 +857,9 @@ nonisolated extension Connectrpc_Conformance_V1_ConfigCase: SwiftProtobuf.Messag
     try { if let v = self._useMessageReceiveLimit {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
     } }()
+    try { if let v = self._useWebsocket {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -838,6 +872,7 @@ nonisolated extension Connectrpc_Conformance_V1_ConfigCase: SwiftProtobuf.Messag
     if lhs._useTls != rhs._useTls {return false}
     if lhs._useTlsClientCerts != rhs._useTlsClientCerts {return false}
     if lhs._useMessageReceiveLimit != rhs._useMessageReceiveLimit {return false}
+    if lhs._useWebsocket != rhs._useWebsocket {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -164,6 +164,15 @@ nonisolated struct Connectrpc_Conformance_V1_ClientCompatRequest: @unchecked Sen
     set {_uniqueStorage()._useGetHTTPMethod = newValue}
   }
 
+  /// If protocol indicates Connect and stream type indicates client
+  /// stream or bidi stream, this instructs the client to use WebSocket
+  /// streaming when making the request. Request headers are then sent in
+  /// the client's M message, not in the HTTP headers of the handshake.
+  var useWebsocket: Bool {
+    get {_storage._useWebsocket}
+    set {_uniqueStorage()._useWebsocket = newValue}
+  }
+
   /// Any request headers that should be sent as part of the request.
   /// These include only custom header metadata. Headers that are
   /// part of the relevant protocol (such as "content-type", etc) should
@@ -232,6 +241,25 @@ nonisolated struct Connectrpc_Conformance_V1_ClientCompatRequest: @unchecked Sen
   var hasRawRequest: Bool {_storage._rawRequest != nil}
   /// Clears the value of `rawRequest`. Subsequent reads from it will return its default value.
   mutating func clearRawRequest() {_uniqueStorage()._rawRequest = nil}
+
+  /// The following field is only used by the reference client. If
+  /// you are implementing a client under test, you may ignore it
+  /// or respond with an error if the client receives a request where
+  /// it is set.
+  ///
+  /// It is the counterpart of raw_request when use_websocket is set. When
+  /// present, it defines the handshake and the WebSocket messages that will be
+  /// sent instead of the ones the client would otherwise produce. The above
+  /// group of fields must still be provided and valid so that the reference
+  /// client knows how it should try to interpret the server's response.
+  var rawWebsocketRequest: Connectrpc_Conformance_V1_RawWebSocketRequest {
+    get {_storage._rawWebsocketRequest ?? Connectrpc_Conformance_V1_RawWebSocketRequest()}
+    set {_uniqueStorage()._rawWebsocketRequest = newValue}
+  }
+  /// Returns true if `rawWebsocketRequest` has been explicitly set.
+  var hasRawWebsocketRequest: Bool {_storage._rawWebsocketRequest != nil}
+  /// Clears the value of `rawWebsocketRequest`. Subsequent reads from it will return its default value.
+  mutating func clearRawWebsocketRequest() {_uniqueStorage()._rawWebsocketRequest = nil}
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -459,12 +487,28 @@ nonisolated struct Connectrpc_Conformance_V1_ClientResponseResult: Sendable {
   /// and leave it unset.
   var feedback: [String] = []
 
+  /// The following field is only set by the reference client, and only for
+  /// requests that set use_websocket. It is the status code in the
+  /// server's WebSocket Close frame. A connection that ended without a Close
+  /// frame is reported as 1006, as RFC 6455 section 7.1.5 prescribes.
+  /// If you are implementing a client-under-test, you should ignore this field
+  /// and leave it unset.
+  var websocketCloseCode: Int32 {
+    get {_websocketCloseCode ?? 0}
+    set {_websocketCloseCode = newValue}
+  }
+  /// Returns true if `websocketCloseCode` has been explicitly set.
+  var hasWebsocketCloseCode: Bool {self._websocketCloseCode != nil}
+  /// Clears the value of `websocketCloseCode`. Subsequent reads from it will return its default value.
+  mutating func clearWebsocketCloseCode() {self._websocketCloseCode = nil}
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
   fileprivate var _error: Connectrpc_Conformance_V1_Error? = nil
   fileprivate var _httpStatusCode: Int32? = nil
+  fileprivate var _websocketCloseCode: Int32? = nil
 }
 
 /// The client is not able to fulfill the ClientCompatRequest. This may be due
@@ -542,7 +586,7 @@ fileprivate nonisolated let _protobuf_package = "connectrpc.conformance.v1"
 
 nonisolated extension Connectrpc_Conformance_V1_ClientCompatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".ClientCompatRequest"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}test_name\0\u{3}http_version\0\u{1}protocol\0\u{1}codec\0\u{1}compression\0\u{1}host\0\u{1}port\0\u{3}server_tls_cert\0\u{3}client_tls_creds\0\u{3}message_receive_limit\0\u{1}service\0\u{1}method\0\u{3}stream_type\0\u{3}use_get_http_method\0\u{3}request_headers\0\u{3}request_messages\0\u{3}timeout_ms\0\u{3}request_delay_ms\0\u{1}cancel\0\u{3}raw_request\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}test_name\0\u{3}http_version\0\u{1}protocol\0\u{1}codec\0\u{1}compression\0\u{1}host\0\u{1}port\0\u{3}server_tls_cert\0\u{3}client_tls_creds\0\u{3}message_receive_limit\0\u{1}service\0\u{1}method\0\u{3}stream_type\0\u{3}use_get_http_method\0\u{3}request_headers\0\u{3}request_messages\0\u{3}timeout_ms\0\u{3}request_delay_ms\0\u{1}cancel\0\u{3}raw_request\0\u{3}raw_websocket_request\0\u{3}use_websocket\0")
 
   fileprivate class _StorageClass {
     var _testName: String = String()
@@ -559,12 +603,14 @@ nonisolated extension Connectrpc_Conformance_V1_ClientCompatRequest: SwiftProtob
     var _method: String? = nil
     var _streamType: Connectrpc_Conformance_V1_StreamType = .unspecified
     var _useGetHTTPMethod: Bool = false
+    var _useWebsocket: Bool = false
     var _requestHeaders: [Connectrpc_Conformance_V1_Header] = []
     var _requestMessages: [SwiftProtobuf.Google_Protobuf_Any] = []
     var _timeoutMs: UInt32? = nil
     var _requestDelayMs: UInt32 = 0
     var _cancel: Connectrpc_Conformance_V1_ClientCompatRequest.Cancel? = nil
     var _rawRequest: Connectrpc_Conformance_V1_RawHTTPRequest? = nil
+    var _rawWebsocketRequest: Connectrpc_Conformance_V1_RawWebSocketRequest? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -589,12 +635,14 @@ nonisolated extension Connectrpc_Conformance_V1_ClientCompatRequest: SwiftProtob
       _method = source._method
       _streamType = source._streamType
       _useGetHTTPMethod = source._useGetHTTPMethod
+      _useWebsocket = source._useWebsocket
       _requestHeaders = source._requestHeaders
       _requestMessages = source._requestMessages
       _timeoutMs = source._timeoutMs
       _requestDelayMs = source._requestDelayMs
       _cancel = source._cancel
       _rawRequest = source._rawRequest
+      _rawWebsocketRequest = source._rawWebsocketRequest
     }
   }
 
@@ -633,6 +681,8 @@ nonisolated extension Connectrpc_Conformance_V1_ClientCompatRequest: SwiftProtob
         case 18: try { try decoder.decodeSingularUInt32Field(value: &_storage._requestDelayMs) }()
         case 19: try { try decoder.decodeSingularMessageField(value: &_storage._cancel) }()
         case 20: try { try decoder.decodeSingularMessageField(value: &_storage._rawRequest) }()
+        case 21: try { try decoder.decodeSingularMessageField(value: &_storage._rawWebsocketRequest) }()
+        case 22: try { try decoder.decodeSingularBoolField(value: &_storage._useWebsocket) }()
         default: break
         }
       }
@@ -705,6 +755,12 @@ nonisolated extension Connectrpc_Conformance_V1_ClientCompatRequest: SwiftProtob
       try { if let v = _storage._rawRequest {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 20)
       } }()
+      try { if let v = _storage._rawWebsocketRequest {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 21)
+      } }()
+      if _storage._useWebsocket != false {
+        try visitor.visitSingularBoolField(value: _storage._useWebsocket, fieldNumber: 22)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -728,12 +784,14 @@ nonisolated extension Connectrpc_Conformance_V1_ClientCompatRequest: SwiftProtob
         if _storage._method != rhs_storage._method {return false}
         if _storage._streamType != rhs_storage._streamType {return false}
         if _storage._useGetHTTPMethod != rhs_storage._useGetHTTPMethod {return false}
+        if _storage._useWebsocket != rhs_storage._useWebsocket {return false}
         if _storage._requestHeaders != rhs_storage._requestHeaders {return false}
         if _storage._requestMessages != rhs_storage._requestMessages {return false}
         if _storage._timeoutMs != rhs_storage._timeoutMs {return false}
         if _storage._requestDelayMs != rhs_storage._requestDelayMs {return false}
         if _storage._cancel != rhs_storage._cancel {return false}
         if _storage._rawRequest != rhs_storage._rawRequest {return false}
+        if _storage._rawWebsocketRequest != rhs_storage._rawWebsocketRequest {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -891,7 +949,7 @@ nonisolated extension Connectrpc_Conformance_V1_ClientCompatResponse: SwiftProto
 
 nonisolated extension Connectrpc_Conformance_V1_ClientResponseResult: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".ClientResponseResult"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_headers\0\u{1}payloads\0\u{1}error\0\u{3}response_trailers\0\u{3}num_unsent_requests\0\u{3}http_status_code\0\u{1}feedback\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}response_headers\0\u{1}payloads\0\u{1}error\0\u{3}response_trailers\0\u{3}num_unsent_requests\0\u{3}http_status_code\0\u{1}feedback\0\u{3}websocket_close_code\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -906,6 +964,7 @@ nonisolated extension Connectrpc_Conformance_V1_ClientResponseResult: SwiftProto
       case 5: try { try decoder.decodeSingularInt32Field(value: &self.numUnsentRequests) }()
       case 6: try { try decoder.decodeSingularInt32Field(value: &self._httpStatusCode) }()
       case 7: try { try decoder.decodeRepeatedStringField(value: &self.feedback) }()
+      case 8: try { try decoder.decodeSingularInt32Field(value: &self._websocketCloseCode) }()
       default: break
       }
     }
@@ -937,6 +996,9 @@ nonisolated extension Connectrpc_Conformance_V1_ClientResponseResult: SwiftProto
     if !self.feedback.isEmpty {
       try visitor.visitRepeatedStringField(value: self.feedback, fieldNumber: 7)
     }
+    try { if let v = self._websocketCloseCode {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 8)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -948,6 +1010,7 @@ nonisolated extension Connectrpc_Conformance_V1_ClientResponseResult: SwiftProto
     if lhs.numUnsentRequests != rhs.numUnsentRequests {return false}
     if lhs._httpStatusCode != rhs._httpStatusCode {return false}
     if lhs.feedback != rhs.feedback {return false}
+    if lhs._websocketCloseCode != rhs._websocketCloseCode {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
