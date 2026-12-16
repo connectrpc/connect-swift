@@ -283,6 +283,14 @@ extension ProtocolClient: ProtocolClientInterface {
             }
             onResult(output)
         }
+        // Created once per stream so each interceptor stops receiving results after it has
+        // passed on a completion, even if a later interceptor delays that completion.
+        let rawResultHandlers = interceptorChain.interceptors.map { interceptor in
+            StreamResult<Data>.droppingResultsAfterCompletion(interceptor.handleStreamRawResult)
+        }
+        let resultHandlers = interceptorChain.interceptors.map { interceptor in
+            StreamResult<Output>.droppingResultsAfterCompletion(interceptor.handleStreamResult)
+        }
         let pendingRequestCallbacks = PendingRequestCallbacks()
         // Ends the stream with `error` and cancels the underlying request, unless the stream has
         // already completed.
@@ -317,11 +325,11 @@ extension ProtocolClient: ProtocolClientInterface {
         let responseCallbacks = ResponseCallbacks(
             receiveResponseHeaders: { responseHeaders in
                 interceptorChain.executeLinkedInterceptors(
-                    interceptorChain.interceptors.map { $0.handleStreamRawResult },
+                    rawResultHandlers,
                     firstInFirstOut: false,
                     initial: .headers(responseHeaders),
                     transform: transformToTypedResult,
-                    then: interceptorChain.interceptors.map { $0.handleStreamResult },
+                    then: resultHandlers,
                     finish: onResult
                 )
             },
@@ -347,11 +355,11 @@ extension ProtocolClient: ProtocolClientInterface {
                         }
 
                         interceptorChain.executeLinkedInterceptors(
-                            interceptorChain.interceptors.map { $0.handleStreamRawResult },
+                            rawResultHandlers,
                             firstInFirstOut: false,
                             initial: .message(responseBuffer.prefix(prefixedMessageLength)),
                             transform: transformToTypedResult,
-                            then: interceptorChain.interceptors.map { $0.handleStreamResult },
+                            then: resultHandlers,
                             finish: onResult
                         )
                         responseBuffer = Data(responseBuffer.suffix(from: prefixedMessageLength))
@@ -385,11 +393,11 @@ extension ProtocolClient: ProtocolClientInterface {
                 }
 
                 interceptorChain.executeLinkedInterceptors(
-                    interceptorChain.interceptors.map { $0.handleStreamRawResult },
+                    rawResultHandlers,
                     firstInFirstOut: false,
                     initial: .complete(code: code, error: error, trailers: trailers),
                     transform: transformToTypedResult,
-                    then: interceptorChain.interceptors.map { $0.handleStreamResult },
+                    then: resultHandlers,
                     finish: onResult
                 )
             }
@@ -548,6 +556,43 @@ extension ResponseMessage where Output: ProtobufMessage {
                 result: .success(.init()),
                 trailers: response.trailers
             )
+        }
+    }
+}
+
+extension StreamResult {
+    /// Wraps a stream result handler so that, once it has passed on a `.complete` result, it is
+    /// not invoked again and anything else it passes on is dropped.
+    ///
+    /// Without this, a transport close that arrives while a later interceptor is still handling
+    /// the completion would reach the handler as a second completion.
+    ///
+    /// - parameter handler: The interceptor function to wrap.
+    ///
+    /// - returns: The wrapped function, which should be reused for every result of one stream.
+    fileprivate static func droppingResultsAfterCompletion(
+        _ handler: @escaping @Sendable (Self, @escaping @Sendable (Self) -> Void) -> Void
+    ) -> @Sendable (Self, @escaping @Sendable (Self) -> Void) -> Void {
+        let hasCompleted = Locked(false)
+        return { result, proceed in
+            if hasCompleted.value {
+                return
+            }
+
+            handler(result) { interceptedResult in
+                let shouldProceed = hasCompleted.perform { hasCompleted in
+                    if hasCompleted {
+                        return false
+                    }
+                    if case .complete = interceptedResult {
+                        hasCompleted = true
+                    }
+                    return true
+                }
+                if shouldProceed {
+                    proceed(interceptedResult)
+                }
+            }
         }
     }
 }
