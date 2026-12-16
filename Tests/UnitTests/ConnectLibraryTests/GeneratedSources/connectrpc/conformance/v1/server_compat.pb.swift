@@ -117,6 +117,22 @@ nonisolated struct Connectrpc_Conformance_V1_ServerCompatRequest: Sendable {
   /// Clears the value of `serverCreds`. Subsequent reads from it will return its default value.
   mutating func clearServerCreds() {self._serverCreds = nil}
 
+  /// If true, the server must accept WebSocket streaming for the Connect
+  /// protocol, with the allow list in websocket_allowed_headers. The server
+  /// also receives Connect requests that do not use WebSocket streaming.
+  ///
+  /// This will always be false unless the config enables WebSocket
+  /// streaming, protocol is PROTOCOL_CONNECT, and http_version is
+  /// HTTP_VERSION_1.
+  var useWebsocket: Bool = false
+
+  /// The server must configure its allow list for a client's
+  /// Leading-Metadata message with exactly these lower-case header names.
+  /// The list may be empty.
+  ///
+  /// This will always be empty if use_websocket is false.
+  var websocketAllowedHeaders: [String] = []
+
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
@@ -154,7 +170,7 @@ fileprivate nonisolated let _protobuf_package = "connectrpc.conformance.v1"
 
 nonisolated extension Connectrpc_Conformance_V1_ServerCompatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".ServerCompatRequest"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}protocol\0\u{3}http_version\0\u{4}\u{2}use_tls\0\u{3}client_tls_cert\0\u{3}message_receive_limit\0\u{3}server_creds\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}protocol\0\u{3}http_version\0\u{4}\u{2}use_tls\0\u{3}client_tls_cert\0\u{3}message_receive_limit\0\u{3}server_creds\0\u{3}websocket_allowed_headers\0\u{3}use_websocket\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -168,6 +184,8 @@ nonisolated extension Connectrpc_Conformance_V1_ServerCompatRequest: SwiftProtob
       case 5: try { try decoder.decodeSingularBytesField(value: &self.clientTlsCert) }()
       case 6: try { try decoder.decodeSingularUInt32Field(value: &self.messageReceiveLimit) }()
       case 7: try { try decoder.decodeSingularMessageField(value: &self._serverCreds) }()
+      case 8: try { try decoder.decodeRepeatedStringField(value: &self.websocketAllowedHeaders) }()
+      case 9: try { try decoder.decodeSingularBoolField(value: &self.useWebsocket) }()
       default: break
       }
     }
@@ -196,6 +214,12 @@ nonisolated extension Connectrpc_Conformance_V1_ServerCompatRequest: SwiftProtob
     try { if let v = self._serverCreds {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
     } }()
+    if !self.websocketAllowedHeaders.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.websocketAllowedHeaders, fieldNumber: 8)
+    }
+    if self.useWebsocket != false {
+      try visitor.visitSingularBoolField(value: self.useWebsocket, fieldNumber: 9)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -206,6 +230,8 @@ nonisolated extension Connectrpc_Conformance_V1_ServerCompatRequest: SwiftProtob
     if lhs.clientTlsCert != rhs.clientTlsCert {return false}
     if lhs.messageReceiveLimit != rhs.messageReceiveLimit {return false}
     if lhs._serverCreds != rhs._serverCreds {return false}
+    if lhs.useWebsocket != rhs.useWebsocket {return false}
+    if lhs.websocketAllowedHeaders != rhs.websocketAllowedHeaders {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

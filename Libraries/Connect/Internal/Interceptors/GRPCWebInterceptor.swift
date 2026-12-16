@@ -213,7 +213,9 @@ extension GRPCWebInterceptor: StreamInterceptor {
             }
 
             if let grpcCode = headers.grpcStatus() {
-                // Headers-only response.
+                // Trailers-only response, where the headers block carries both the headers and
+                // the trailers.
+                proceed(.headers(headers))
                 proceed(
                     .complete(
                         code: grpcCode,
@@ -257,8 +259,18 @@ extension GRPCWebInterceptor: StreamInterceptor {
                 proceed(.complete(code: .unknown, error: error, trailers: nil))
             }
 
-        case .complete:
-            proceed(result)
+        case .complete(let code, let error, let trailers):
+            guard code == .ok && error == nil else {
+                proceed(result)
+                return
+            }
+
+            // The trailers message completes the stream, so reaching this point means the body
+            // ended without one.
+            let (grpcCode, connectError) = ConnectError.parseGRPCHeaders(
+                self.streamResponseHeaders.value, trailers: trailers
+            )
+            proceed(.complete(code: grpcCode, error: connectError, trailers: trailers))
         }
     }
 

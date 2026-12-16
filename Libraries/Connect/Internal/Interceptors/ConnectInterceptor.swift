@@ -90,11 +90,17 @@ extension ConnectInterceptor: UnaryInterceptor {
 
         let finalResponse: HTTPResponse
         let contentType = response.headers[HeaderConstants.contentType]?.first ?? ""
-        if response.code == .ok && !contentType.hasPrefix("application/\(self.config.codec.name())")
+        let codecName = self.config.codec.name()
+        let parsedContentType = ContentType(contentType)
+        if response.code == .ok
+            && !parsedContentType.matchesConnect(
+                mediaType: "application/\(codecName)", codecName: codecName
+            )
         {
             // If content-type looks like it could be an RPC server's response, consider
             // this an internal error.
-            let code: Code = contentType.hasPrefix("application/") ? .internalError : .unknown
+            let code: Code =
+                parsedContentType.mediaType.hasPrefix("application/") ? .internalError : .unknown
             finalResponse = HTTPResponse(
                 code: code, headers: headers, message: nil, trailers: trailers,
                 error: ConnectError(code: code, message: "unexpected content-type: \(contentType)"),
@@ -179,11 +185,15 @@ extension ConnectInterceptor: StreamInterceptor {
             self.streamResponseHeaders.value = headers
 
             let contentType = headers[HeaderConstants.contentType]?.first ?? ""
-            if contentType != "application/connect+\(self.config.codec.name())" {
+            let codecName = self.config.codec.name()
+            let parsedContentType = ContentType(contentType)
+            if !parsedContentType.matchesConnect(
+                mediaType: "application/connect+\(codecName)", codecName: codecName
+            ) {
                 // If content-type looks like it could be an RPC server's response, consider
                 // this an internal error.
                 let code: Code =
-                    contentType.hasPrefix("application/connect+")
+                    parsedContentType.mediaType.hasPrefix("application/connect+")
                     ? .internalError
                     : .unknown
                 proceed(
@@ -238,7 +248,19 @@ extension ConnectInterceptor: StreamInterceptor {
             }
 
         case .complete(let code, let error, let trailers):
-            if code != .ok && error == nil {
+            if code == .ok && error == nil {
+                // The end-stream message completes the stream, so reaching this point
+                // means the body ended without one.
+                // https://connectrpc.com/docs/protocol#error-end-stream
+                proceed(
+                    .complete(
+                        code: .internalError,
+                        error: ConnectError(
+                            code: .internalError, message: "missing end-of-stream message"
+                        ),
+                        trailers: trailers
+                    ))
+            } else if code != .ok && error == nil {
                 proceed(
                     .complete(
                         code: code,
